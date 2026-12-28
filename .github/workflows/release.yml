@@ -1,0 +1,54 @@
+name: Build & Release ETS2 Bank
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+jobs:
+  build-app:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-14
+            target: aarch64-apple-darwin
+            artifact: ets2-bank-macos-arm64
+            bin: ets2-bank
+          - os: macos-13
+            target: x86_64-apple-darwin
+            artifact: ets2-bank-macos-x64
+            bin: ets2-bank
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            artifact: ets2-bank-windows-x64.exe
+            bin: ets2-bank.exe
+
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - name: Build native app
+        run: cargo build --release --target ${{ matrix.target }} -p ets2-bank
+      - name: Rename binary
+        shell: bash
+        run: cp "target/${{ matrix.target }}/release/${{ matrix.bin }}" "${{ matrix.artifact }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.artifact }}
+
+  build-server:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build relay server
+        run: cargo build --release -p ets2-bank-server
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ets2-bank-server-linux-x64
+          path: target/release/ets2-bank-server

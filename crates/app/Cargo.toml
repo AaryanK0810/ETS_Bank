@@ -1,0 +1,24 @@
+[package]
+name = "ets2-bank"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+shared.workspace = true
+ets2-core.workspace = true
+tokio.workspace = true
+futures-util.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+uuid.workspace = true
+chrono.workspace = true
+directories.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+eframe = "0.29"
+egui = "0.29"
+tokio-tungstenite = { version = "0.24", features = ["rustls-tls-webpki-roots"] }
+notify = "6"
+notify-rust = "4"
+rfd = "0.15"
